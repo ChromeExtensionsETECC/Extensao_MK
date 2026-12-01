@@ -84,11 +84,16 @@
     return null;
   }
 
+  // Chave de comparação: só letras e números, sem acento nem maiúsculas.
+  // Assim "Suporte/App Sac", "SUPORTE APP/SAC" e "Suporte App Sac" são o mesmo processo.
+  const key = (s) => norm(s).replace(/[^a-z0-9]/g, "");
+
   function matches(preset, proc, sub) {
+    const p = key(proc), s = key(sub);
     return preset.regras.some(
       (r) =>
-        (!r.processo || norm(r.processo) === proc) && // sem "processo" = qualquer processo
-        (!r.subprocessos || r.subprocessos.some((x) => norm(x) === sub))
+        (!r.processo || key(r.processo) === p) && // sem "processo" = qualquer processo
+        (!r.subprocessos || r.subprocessos.some((x) => key(x) === s))
     );
   }
 
