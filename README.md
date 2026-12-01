@@ -9,6 +9,8 @@ Extensão Chrome (Manifest V3) que adiciona, na tela de atendimentos do MK (`sac
 - **Troca de titularidade**: Processo Suporte, subprocesso "Troca de titularidade" (oculto por padrão)
 - **Supervisão**: Processo Suporte, subprocessos "Supervisão" ou "Suporte Premium" (oculto por padrão)
 - **Meus atendimentos**: filtra a coluna Resgate pelo usuário do operador
+- **Submarcadores** (segunda linha da barra, somam-se ao atalho ativo): Resgate "Sem resgate" e O.S "Inexistente", "Concluído", "Agendada" ou "Sem agendamento" (mais de uma opção de O.S vale como "ou")
+- **Atualizar**: recarrega só a grade (sem recarregar a página) e reaplica os filtros; roda sozinho a cada 3 minutos depois do primeiro Carregar tudo (dá para desligar no menu)
 - **Carregar tudo**: aciona "Todos os dados / Filtrar no servidor"; os filtros ficam travados até o primeiro clique
 - **Diagnóstico**: copia colunas e combinações Processo/Subprocesso (oculto por padrão)
 
@@ -20,7 +22,7 @@ Extensão Chrome (Manifest V3) que adiciona, na tela de atendimentos do MK (`sac
 
 ## Configurações
 
-O ícone da extensão abre o menu: usuário do operador, cor da barra e dos ícones (cores prontas ou Hex), botões ocultos e posição da barra (que pode ser arrastada pela alça ⠿).
+O ícone da extensão abre o menu: usuário do operador, cor da barra e dos ícones (cores prontas ou Hex), barra reduzida (só ícones), botões e subfiltros ocultos, atualização automática e posição da barra (que pode ser arrastada pela alça ⠿).
 
 ## Como funciona
 

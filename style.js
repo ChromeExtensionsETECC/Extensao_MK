@@ -23,8 +23,8 @@ window.MK_CSS = `
 .mka-bar {
   --mka-ico: color-mix(in srgb, var(--mka-accent) 60%, #000);
   position: fixed; right: 12px; bottom: 44px; z-index: 2147483000;
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  max-width: 70vw; padding: 6px 8px; margin: 0;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  max-width: 96vw; padding: 6px 8px; margin: 0;
   background: var(--mka-bg); color: var(--mka-fg);
   border: 2px solid var(--mka-accent); border-radius: 10px;
   box-shadow: 0 2px 10px var(--mka-shadow);
@@ -55,4 +55,14 @@ window.MK_CSS = `
 }
 .mka-bar .mka-grip:active { cursor: grabbing; }
 .mka-bar .mka-info { color: var(--mka-muted); font-weight: 500; }
+.mka-bar .mka-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mka-bar .mka-lbl { color: var(--mka-muted); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; padding: 0 2px; }
+.mka-bar .mka-chip .mka-ico { display: none; }
+/* barra reduzida: só ícones (os nomes ficam no tooltip) */
+.mka-bar.mka-compact .mka-txt, .mka-bar.mka-compact .mka-lbl { display: none; }
+.mka-bar.mka-compact button { padding: 7px 9px; gap: 0; }
+.mka-bar.mka-compact .mka-chip .mka-ico { display: inline-flex; }
+.mka-bar.mka-compact button.mka-chip { padding: 5px 8px; }
+.mka-bar button.mka-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
+.mka-bar button.mka-chip.mka-on { background: var(--mka-accent); color: var(--mka-accent-fg); border-color: var(--mka-accent); }
 `;

@@ -8,7 +8,10 @@
     ocultarTroca: true,
     ocultarSupervisao: true,
     ocultarBarra: false,
+    ocultarSub: false,
+    barraReduzida: false,
     resetPos: 0,
+    autoRefresh: true,
   };
 
   function push() {

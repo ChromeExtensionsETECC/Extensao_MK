@@ -15,7 +15,7 @@
     usuario: "", cor: COR_PADRAO,
     ocultarDiagnostico: true, ocultarCarregarTudo: false,
     ocultarTroca: true, ocultarSupervisao: true,
-    ocultarBarra: false, resetPos: 0,
+    ocultarBarra: false, ocultarSub: false, barraReduzida: false, resetPos: 0, autoRefresh: true,
   };
   function salvarConfig(set) {
     Object.assign(settings, set);
@@ -30,6 +30,15 @@
   function aplicarConfig() {
     if (!bar) return;
     bar.classList.toggle("mka-off", !!settings.ocultarBarra);
+    bar.classList.toggle("mka-compact", !!settings.barraReduzida); // só ícones
+    // subfiltros ocultos: some a linha e desfaz o que estiver marcado
+    const sub = bar.querySelector(".mka-rowsub");
+    if (sub) sub.classList.toggle("mka-off", !!settings.ocultarSub);
+    if (settings.ocultarSub && subOn.size) {
+      subOn.clear();
+      bar.querySelectorAll("button[data-s]").forEach((b) => b.classList.remove("mka-on"));
+      apply();
+    }
     const cor = /^#[0-9a-f]{6}$/i.test(settings.cor) ? settings.cor : COR_PADRAO;
     bar.style.setProperty("--mka-accent", cor);
     bar.style.setProperty("--mka-accent-fg", contraste(cor));
@@ -55,10 +64,37 @@
 
   let active = null;
   let bar = null;
+  let rowTop = null; // linha dos botões
   let info = null;
   let ctx = null; // { grid, pid, sid }
 
   function setInfo(t) { if (info) info.textContent = t; }
+
+  const OS_COLS = ["os", "statusos", "situacaoos", "osstatus", "ordemdeservico", "ordemservico", "ordensdeservico"];
+
+  // Submarcadores: filtros extras que se somam (E) ao atalho ativo.
+  // Dentro de O.S vale "ou" entre as opções marcadas.
+  const SUBS = {
+    resgate: [{ k: "semresgate", l: "Sem resgate", i: "userx", re: /^semresgate$/ }],
+    os: [
+      { k: "inexistente", l: "Inexistente", i: "ban", re: /^inexistente/ },
+      { k: "concluido", l: "Concluído", i: "check", re: /^conclui/ },
+      { k: "agendada", l: "Agendada", i: "calendar", re: /^agendad/ },
+      { k: "semagendamento", l: "Sem agendamento", i: "calendarx", re: /^semagendamento/ },
+    ],
+  };
+  const subOn = new Set(); // chaves marcadas
+  const subAtivo = () => subOn.size > 0;
+  function subTest(o) {
+    const g = (grupo, id) => {
+      const marcados = SUBS[grupo].filter((x) => subOn.has(x.k));
+      if (!marcados.length) return true;
+      if (id == null) return false;
+      const v = norm(o[id]).replace(/[^a-z0-9]/g, "");
+      return marcados.some((x) => x.re.test(v));
+    };
+    return g("resgate", ctx.rid) && g("os", ctx.oid);
+  }
 
   function headerText(col) {
     let h = col.header;
@@ -79,7 +115,9 @@
       const p = cols.find((c) => headerText(c) === "processo");
       const s = cols.find((c) => headerText(c) === "subprocesso");
       const r = cols.find((c) => headerText(c) === "resgate");
-      if (p && s) return { grid, pid: p.id, sid: s.id, rid: r ? r.id : null };
+      // coluna da O.S: "O.S", "OS", "Status O.S", "Ordem de serviço"…
+      const o = cols.find((c) => OS_COLS.includes(headerText(c).replace(/[^a-z0-9]/g, "")));
+      if (p && s) return { grid, pid: p.id, sid: s.id, rid: r ? r.id : null, oid: o ? o.id : null };
     }
     return null;
   }
@@ -102,12 +140,12 @@
   function apply() {
     if (!ctx) return;
     const { grid } = ctx;
-    if (active) {
-      grid.filter(active.test);
-      setInfo(`${grid.count()} de ${total()}` + (total() ? "" : " — carregue os dados"));
+    if (active || subAtivo()) {
+      grid.filter((o) => (!active || active.test(o)) && (!subAtivo() || subTest(o)));
+      setInfo(`${grid.count()} de ${total()}` + (total() ? (ultima ? " · " + hora() : "") : " — carregue os dados"));
     } else {
       grid.filter();
-      setInfo("");
+      setInfo(ultima && total() ? "atualizado " + hora() : "");
     }
   }
 
@@ -119,6 +157,16 @@
     bar.querySelectorAll("button[data-p]").forEach((b) =>
       b.classList.toggle("mka-on", !!active && b.dataset.p === active.nome)
     );
+    apply();
+  }
+
+  function toggleSub(k, grupo) {
+    if (!ctx) { setInfo("grade não encontrada"); return; }
+    if (!carregado) { setInfo("clique em Carregar tudo primeiro"); return; }
+    if (grupo === "resgate" && !ctx.rid) { setInfo("coluna Resgate não encontrada"); return; }
+    if (grupo === "os" && !ctx.oid) { setInfo("coluna O.S não encontrada (veja o Diagnóstico)"); return; }
+    if (subOn.has(k)) subOn.delete(k); else subOn.add(k);
+    bar.querySelectorAll("button[data-s]").forEach((b) => b.classList.toggle("mka-on", subOn.has(b.dataset.s)));
     apply();
   }
 
@@ -185,6 +233,17 @@
     out.processoSubprocesso = Object.entries(pares)
       .sort((a, b) => b[1] - a[1]).slice(0, 40)
       .map(([k, n]) => ({ par: JSON.parse(k), n }));
+    // valores da O.S e quantos "sem resgate" (sem listar nomes de operadores)
+    out.osColunaId = ctx.oid;
+    if (ctx.oid != null) {
+      const v = {};
+      Object.values(grid.data.pull || {}).forEach((o) => { const s = String(o[ctx.oid]); v[s] = (v[s] || 0) + 1; });
+      out.osValores = v;
+    }
+    if (ctx.rid != null) {
+      out.semResgate = Object.values(grid.data.pull || {}).filter((o) => /^semresgate$/.test(norm(o[ctx.rid]).replace(/[^a-z0-9]/g, ""))).length;
+      out.resgateVazio = Object.values(grid.data.pull || {}).filter((o) => !String(o[ctx.rid] == null ? "" : o[ctx.rid]).trim()).length;
+    }
     const txt = JSON.stringify(out, null, 1);
     console.log("[MK Atalhos]", txt);
     copiar(txt);
@@ -192,6 +251,7 @@
 
   function carregarTudo() {
     carregado = true;
+    ultima = Date.now();
     atualizarTrava();
     const el = Array.from(document.querySelectorAll("[title], [alt], [data-original-title], [data-title], [webix_tooltip]")).find((e) =>
       /todos os dados|filtrar no servidor/i.test(
@@ -200,6 +260,43 @@
     );
     if (el) { el.click(); setInfo("carregando…"); setTimeout(apply, 2000); }
     else setInfo("clique no ícone vermelho do rodapé");
+  }
+
+  // Atualização dos dados sem recarregar a página: recarrega só a grade (API do Webix);
+  // os filtros e submarcadores ativos são reaplicados quando os dados chegam.
+  let ultima = 0;       // quando os dados foram carregados/atualizados pela última vez
+  let atualizando = false;
+  const hora = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+  function atualizar(manual) {
+    if (!ctx || atualizando) return;
+    if (!carregado) { if (manual) setInfo("clique em Carregar tudo primeiro"); return; }
+    const g = ctx.grid;
+    const url = g.data && g.data.url || g.config.url;
+    let feito = false;
+    if (url) {
+      try { g.load(url); feito = true; } catch (e) { console.error("[MK Atalhos]", e); }
+    }
+    if (!feito) {
+      // sem URL na grade: tenta o botão nativo de atualizar, se existir
+      const el = Array.from(document.querySelectorAll("[title], [alt], [data-original-title], [webix_tooltip]")).find((e) =>
+        /atualizar|recarregar|refresh/i.test([e.title, e.alt, e.getAttribute("data-original-title"), e.getAttribute("webix_tooltip")].join(" "))
+      );
+      if (el) { el.click(); feito = true; }
+    }
+    if (!feito) { if (manual) setInfo("não achei como atualizar a grade"); return; }
+    atualizando = true;
+    ultima = Date.now();
+    setInfo("atualizando…");
+    setTimeout(() => { atualizando = false; apply(); }, 2500);
+  }
+
+  // A cada 3 minutos, com a aba visível e depois do primeiro Carregar tudo
+  const INTERVALO = 3 * 60 * 1000;
+  function autoAtualizar() {
+    if (!settings.autoRefresh || !carregado || !ctx || atualizando) return;
+    try { if (D.hidden) return; } catch (e) {}
+    if (Date.now() - ultima >= INTERVALO) atualizar(false);
   }
 
   function safe(nome, fn) {
@@ -222,6 +319,12 @@
     activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
     phoneoff: '<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/>',
     star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+    userx: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/>',
+    ban: '<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    calendarx: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="14" x2="14" y2="18"/><line x1="14" y1="14" x2="10" y2="18"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/>',
     filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
   };
   // A barra vive no documento do topo do MK (quando acessível), para poder ser
@@ -281,10 +384,10 @@
   let carregado = false;
   function atualizarTrava() {
     if (!bar) return;
-    bar.querySelectorAll("button[data-p]").forEach((b) => {
+    bar.querySelectorAll("button[data-p], button[data-s]").forEach((b) => {
       b.disabled = !carregado;
       b.classList.toggle("mka-lock", !carregado);
-      b.title = carregado ? b.dataset.tip : "Clique em “Carregar tudo” primeiro";
+      b.title = carregado ? b.dataset.tip : b.dataset.tip + " (clique em “Carregar tudo” primeiro)";
     });
   }
 
@@ -292,6 +395,7 @@
     const b = D.createElement("button");
     b.appendChild(icone(ico));
     const t = D.createElement("span");
+    t.className = "mka-txt";
     t.textContent = label;
     b.appendChild(t);
     b.title = title;
@@ -299,7 +403,7 @@
     if (preset) b.dataset.p = preset.nome;
     if (key) b.dataset.k = key;
     b.addEventListener("click", safe(label, fn), true);
-    bar.appendChild(b);
+    (rowTop || bar).appendChild(b);
   }
 
   // Move a barra livremente pela tela; a posição fica salva neste navegador
@@ -361,15 +465,46 @@
     grip.className = "mka-grip";
     grip.textContent = "⠿";
     grip.title = "Arraste para mover";
-    bar.appendChild(grip);
+    // duas linhas empilhadas: botões (em cima) e submarcadores (embaixo); a barra tem a largura da maior
+    rowTop = D.createElement("div");
+    rowTop.className = "mka-row";
+    bar.appendChild(rowTop);
+    rowTop.appendChild(grip);
     makeDraggable(bar, grip);
     (window.MK_PRESETS || []).forEach((p) => mkBtn(p.nome, "Filtrar: " + p.nome, () => select(p), p, p.chave, p.icone));
     mkBtn("Meus atendimentos", "Filtra a coluna Resgate pelo seu usuário (Shift+clique troca o nome)", meus, { nome: "Meus atendimentos" }, null, "user");
     mkBtn("Carregar tudo", "Equivale a 'Todos os dados / Filtrar no servidor'", carregarTudo, null, "carregarTudo", "download");
+    mkBtn("Atualizar", "Recarrega os dados da grade agora, sem recarregar a página (automático a cada 3 minutos)", () => atualizar(true), null, "atualizar", "refresh");
     mkBtn("Diagnóstico", "Copia colunas e combinações Processo/Subprocesso (sem dados de clientes)", diagnostico, null, "diagnostico", "activity");
     info = D.createElement("span");
     info.className = "mka-info";
-    bar.appendChild(info);
+    rowTop.appendChild(info);
+    // segunda linha: submarcadores que se somam ao atalho ativo
+    const rowSub = D.createElement("div");
+    rowSub.className = "mka-row mka-rowsub";
+    bar.appendChild(rowSub);
+    const grupo = (rotulo, g) => {
+      const l = D.createElement("span");
+      l.className = "mka-lbl";
+      l.textContent = rotulo;
+      rowSub.appendChild(l);
+      SUBS[g].forEach((x) => {
+        const c = D.createElement("button");
+        c.className = "mka-chip";
+        c.appendChild(icone(x.i));
+        const ct = D.createElement("span");
+        ct.className = "mka-txt";
+        ct.textContent = x.l;
+        c.appendChild(ct);
+        c.dataset.s = x.k;
+        c.dataset.tip = "Filtrar " + rotulo + ": " + x.l;
+        c.title = c.dataset.tip;
+        c.addEventListener("click", safe(x.l, () => toggleSub(x.k, g)), true);
+        rowSub.appendChild(c);
+      });
+    };
+    grupo("Resgate", "resgate");
+    grupo("O.S", "os");
     D.body.appendChild(bar);
     aplicarConfig();
     atualizarTrava();
@@ -380,7 +515,7 @@
   // Reaplica o filtro quando a grade recarrega dados do servidor
   function hook(grid) {
     try {
-      grid.attachEvent("onAfterLoad", () => setTimeout(() => { if (active) apply(); }, 50));
+      grid.attachEvent("onAfterLoad", () => setTimeout(() => { if (active || subAtivo()) apply(); }, 50));
     } catch (e) {}
   }
 
@@ -395,6 +530,7 @@
       bar.remove(); bar = null; info = null; ctx = null;
     }
     if (bar) bar.classList.toggle("mka-away", !visivelNoTopo());
+    autoAtualizar();
   }, 1000);
 
   // Ao fechar/trocar a tela de atendimentos, a barra (que está no topo) some junto

@@ -6,9 +6,12 @@ const DEFAULTS = {
   ocultarTroca: true,
   ocultarSupervisao: true,
   ocultarBarra: false,
+  ocultarSub: false,
+  barraReduzida: false,
   resetPos: 0,
+  autoRefresh: true,
 };
-const SWITCHES = ["ocultarTroca", "ocultarSupervisao", "ocultarDiagnostico", "ocultarCarregarTudo", "ocultarBarra"];
+const SWITCHES = ["autoRefresh", "barraReduzida", "ocultarSub","ocultarTroca", "ocultarSupervisao", "ocultarDiagnostico", "ocultarCarregarTudo", "ocultarBarra"];
 
 const $ = (id) => document.getElementById(id);
 const status = $("status");
