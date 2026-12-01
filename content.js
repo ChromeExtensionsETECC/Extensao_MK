@@ -83,6 +83,26 @@
       { k: "semagendamento", l: "Sem agendamento", i: "calendarx", re: /^semagendamento/ },
     ],
   };
+  // Valor de uma célula como aparece na tela (a coluna pode ter template/formato);
+  // se não der para obter, usa o dado bruto.
+  function cell(o, col) {
+    let v = o[col];
+    try {
+      const t = ctx.grid.getText(o.id, col);
+      if (t != null && String(t).replace(/<[^>]*>/g, "").trim() !== "") v = t;
+    } catch (e) {}
+    return v;
+  }
+  // Nomes: palavras sem acento, maiúsculas ou pontuação ("douglas.ferreira" = "DOUGLAS FERREIRA")
+  const palavras = (s) => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+  // O nome digitado bate se todas as palavras dele aparecem na célula, em qualquer ordem
+  // ("Eduardo Caetano" acha "EDUARDO CAETANO DA SILVA")
+  function nomeBate(valor, alvo) {
+    if (!alvo.length) return false;
+    const p = palavras(valor);
+    return alvo.every((w) => p.includes(w));
+  }
+
   const subOn = new Set(); // chaves marcadas
   const subAtivo = () => subOn.size > 0;
   function subTest(o) {
@@ -90,7 +110,7 @@
       const marcados = SUBS[grupo].filter((x) => subOn.has(x.k));
       if (!marcados.length) return true;
       if (id == null) return false;
-      const v = norm(o[id]).replace(/[^a-z0-9]/g, "");
+      const v = norm(cell(o, id)).replace(/[^a-z0-9]/g, "");
       return marcados.some((x) => x.re.test(v));
     };
     return g("resgate", ctx.rid) && g("os", ctx.oid);
@@ -184,7 +204,7 @@
       if (u) salvarConfig({ usuario: u });
     }
     if (!u || trocar) {
-      const r = window.prompt("Seu nome/usuário exatamente como aparece na coluna Resgate (também dá para mudar no ícone da extensão):", u);
+      const r = window.prompt("Seu nome como aparece na coluna Resgate. Pode ser completo ou só nome e sobrenome (também dá para mudar no ícone da extensão):", u);
       if (r == null || !r.trim()) return u || null;
       u = r.trim();
       salvarConfig({ usuario: u });
@@ -200,7 +220,8 @@
     const u = getUser(trocar);
     if (!u) { setInfo("informe seu usuário"); return; }
     if (trocar && active && active.nome === "Meus atendimentos") active = null; // reaplica com o novo nome
-    toggle("Meus atendimentos", (o) => norm(o[ctx.rid]) === norm(getUser()));
+    const alvo = palavras(u);
+    toggle("Meus atendimentos", (o) => nomeBate(cell(o, ctx.rid), alvo));
     if (active) setInfo(`${ctx.grid.count()} de ${total()} — ${u}`);
   }
 
@@ -241,8 +262,15 @@
       out.osValores = v;
     }
     if (ctx.rid != null) {
-      out.semResgate = Object.values(grid.data.pull || {}).filter((o) => /^semresgate$/.test(norm(o[ctx.rid]).replace(/[^a-z0-9]/g, ""))).length;
-      out.resgateVazio = Object.values(grid.data.pull || {}).filter((o) => !String(o[ctx.rid] == null ? "" : o[ctx.rid]).trim()).length;
+      const linhas = Object.values(grid.data.pull || {});
+      out.semResgate = linhas.filter((o) => /^semresgate$/.test(norm(cell(o, ctx.rid)).replace(/[^a-z0-9]/g, ""))).length;
+      out.resgateVazio = linhas.filter((o) => !String(cell(o, ctx.rid) == null ? "" : cell(o, ctx.rid)).trim()).length;
+      // como o Resgate aparece (texto na tela x dado bruto) e os nomes mais frequentes (colaboradores)
+      const nomes = {};
+      linhas.forEach((o) => { const s = String(cell(o, ctx.rid)); nomes[s] = (nomes[s] || 0) + 1; });
+      out.resgateNomes = Object.entries(nomes).sort((a, b) => b[1] - a[1]).slice(0, 30);
+      const ex = linhas.find((o) => String(o[ctx.rid] == null ? "" : o[ctx.rid]).trim());
+      if (ex) out.resgateExemploBrutoXTela = [ex[ctx.rid], cell(ex, ctx.rid)];
     }
     const txt = JSON.stringify(out, null, 1);
     console.log("[MK Atalhos]", txt);
