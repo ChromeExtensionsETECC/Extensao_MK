@@ -6,7 +6,8 @@ Extensão Chrome (Manifest V3) que adiciona, na tela de atendimentos do MK (`sac
 
 - **Caixa**: Processo Suporte com subprocesso "Em tratativa" ou "Contato Agendado", mais o processo "Suporte/App Sac"
 - **Sem contato**: Processo Suporte, subprocesso "Sem contato"
-- **Troca de titularidade** e **Supervisão**: Processo Suporte (ocultos por padrão)
+- **Troca de titularidade**: Processo Suporte, subprocesso "Troca de titularidade" (oculto por padrão)
+- **Supervisão**: Processo Suporte, subprocessos "Supervisão" ou "Suporte Premium" (oculto por padrão)
 - **Meus atendimentos**: filtra a coluna Resgate pelo usuário do operador
 - **Carregar tudo**: aciona "Todos os dados / Filtrar no servidor"; os filtros ficam travados até o primeiro clique
 - **Diagnóstico**: copia colunas e combinações Processo/Subprocesso (oculto por padrão)

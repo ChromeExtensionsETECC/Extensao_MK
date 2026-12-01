@@ -2,7 +2,7 @@
 // Cada atalho tem "regras"; uma linha aparece se bater com QUALQUER regra (união).
 // Dentro da regra: processo (igual) E, se informado, subprocesso (igual a qualquer item da lista).
 // Comparação ignora acentos, maiúsculas e espaços extras.
-// "icone": inbox, user, swap, eye, download, activity ou filter (padrão).
+// "icone": inbox, user, swap, eye, star, phoneoff, download, activity ou filter (padrão).
 window.MK_PRESETS = [
   {
     nome: "Caixa",
@@ -33,7 +33,7 @@ window.MK_PRESETS = [
     chave: "supervisao", // ligado a "ocultarSupervisao" nas configurações
     regras: [
       // a comparação ignora acentos e maiúsculas: cobre "Supervisão" e "supervisao"
-      { processo: "Suporte", subprocessos: ["Supervisão"] }
+      { processo: "Suporte", subprocessos: ["Supervisão", "Suporte Premium"] }
     ]
   }
 ];
