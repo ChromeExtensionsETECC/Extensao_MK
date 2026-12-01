@@ -1,0 +1,125 @@
+:root {
+  /* Paleta MK: verde #63d391, petróleo #205266, escuro #1c2f35 */
+  --bg: #f1f7f5;
+  --card: #ffffff;
+  --fg: #1c2f35;
+  --muted: #5f7a82;
+  --border: #d3e3df;
+  --field: #f6faf9;
+  --accent: #63d391;
+  --accent-fg: #1c2f35;
+  --head-from: #205266;
+  --head-to: #1c2f35;
+  --head-fg: #ffffff;
+  --off: #b7c8c8;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14242a;
+    --card: #1c2f35;
+    --fg: #e6f2ee;
+    --muted: #8fb0b8;
+    --border: #2d4a53;
+    --field: #162a30;
+    --accent: #63d391;
+    --accent-fg: #1c2f35;
+    --head-from: #205266;
+    --head-to: #1c2f35;
+    --head-fg: #ffffff;
+    --off: #4a6670;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  width: 320px; margin: 0;
+  background: var(--bg); color: var(--fg);
+  font: 13px/1.4 "Segoe UI", Arial, sans-serif;
+}
+
+header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, var(--head-from), var(--head-to));
+  color: var(--head-fg);
+  border-bottom: 3px solid var(--accent);
+}
+header img { border-radius: 8px; background: #fff; padding: 3px; }
+h1 { margin: 0; font-size: 15px; font-weight: 700; }
+header p { margin: 2px 0 0; font-size: 11.5px; opacity: .8; }
+
+main { padding: 12px; display: grid; gap: 10px; }
+section {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px;
+}
+h2 {
+  margin: 0 0 10px; font-size: 11px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+
+.campo { display: block; }
+.campo > span { display: block; margin-bottom: 6px; font-weight: 600; }
+.input {
+  display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  background: var(--field); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--muted);
+}
+.input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.input input {
+  flex: 1; min-width: 0; padding: 9px 0; border: 0; outline: 0;
+  background: transparent; color: var(--fg); font: inherit;
+}
+.campo small { display: block; margin-top: 6px; color: var(--muted); font-size: 11.5px; }
+
+/* Cores */
+.swatches { display: flex; gap: 10px; margin-bottom: 12px; }
+.sw {
+  width: 30px; height: 30px; padding: 0; cursor: pointer; border-radius: 50%;
+  background: var(--c); border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+  transition: transform .12s, box-shadow .12s;
+}
+.sw:hover { transform: scale(1.1); }
+.sw.on { box-shadow: 0 0 0 2px var(--fg); }
+.sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hex .input { padding: 0 10px 0 6px; }
+#picker {
+  flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; cursor: pointer;
+}
+#hex { font-family: Consolas, "Courier New", monospace; }
+.dica { display: block; margin-top: 10px; color: var(--muted); font-size: 11.5px; }
+
+/* Interruptores */
+.switch {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 8px 0; cursor: pointer;
+}
+.switch + .switch { border-top: 1px solid var(--border); }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch i {
+  flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px;
+  background: var(--off); transition: background .15s;
+}
+.switch i::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3);
+  transition: transform .15s;
+}
+.switch input:checked + i { background: var(--accent); }
+.switch input:checked + i::after { transform: translateX(16px); }
+.switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#resetPos {
+  margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 12px; cursor: pointer; font: inherit; font-weight: 600;
+  background: transparent; color: var(--fg);
+  border: 1px solid var(--border); border-radius: 8px;
+  transition: border-color .15s, background .15s;
+}
+#resetPos:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+
+footer {
+  padding: 0 16px 14px; min-height: 28px;
+  color: var(--muted); font-size: 11.5px; text-align: center;
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MK Atalhos</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" width="32" height="32">
+    <div>
+      <h1>MK Atalhos</h1>
+      <p>Atalhos de filtro para os atendimentos</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Perfil</h2>
+      <label class="campo" for="usuario">
+        <span>Meu usuário</span>
+        <div class="input">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input id="usuario" type="text" placeholder="Como aparece em Resgate" autocomplete="off">
+        </div>
+        <small>Usado no botão “Meus atendimentos”.</small>
+      </label>
+    </section>
+
+    <section>
+      <h2>Cor da barra e dos ícones</h2>
+      <div id="swatches" class="swatches" role="radiogroup" aria-label="Cores padrão">
+        <button type="button" class="sw" data-cor="#3b82f6" style="--c:#3b82f6" title="Azul" aria-label="Azul"></button>
+        <button type="button" class="sw" data-cor="#ec4899" style="--c:#ec4899" title="Rosa" aria-label="Rosa"></button>
+        <button type="button" class="sw" data-cor="#63d391" style="--c:#63d391" title="Verde (MK)" aria-label="Verde"></button>
+        <button type="button" class="sw" data-cor="#ef4444" style="--c:#ef4444" title="Vermelho" aria-label="Vermelho"></button>
+        <button type="button" class="sw" data-cor="#6b7280" style="--c:#6b7280" title="Cinza" aria-label="Cinza"></button>
+      </div>
+      <label class="campo hex" for="hex">
+        <span>Outra cor (Hex)</span>
+        <div class="input">
+          <input id="picker" type="color" aria-label="Seletor de cor">
+          <input id="hex" type="text" maxlength="7" placeholder="#63d391" spellcheck="false" autocomplete="off">
+        </div>
+        <small id="hexMsg">Ex.: #ff8800</small>
+      </label>
+    </section>
+
+    <section>
+      <h2>Botões da barra</h2>
+      <label class="switch">
+        <span class="txt">Ocultar Troca de titularidade</span>
+        <input id="ocultarTroca" type="checkbox">
+        <i aria-hidden="true"></i>
+      </label>
+      <label class="switch">
+        <span class="txt">Ocultar Supervisão</span>
+        <input id="ocultarSupervisao" type="checkbox">
+        <i aria-hidden="true"></i>
+      </label>
+      <label class="switch">
+        <span class="txt">Ocultar Diagnóstico</span>
+        <input id="ocultarDiagnostico" type="checkbox">
+        <i aria-hidden="true"></i>
+      </label>
+      <label class="switch">
+        <span class="txt">Ocultar Carregar tudo</span>
+        <input id="ocultarCarregarTudo" type="checkbox">
+        <i aria-hidden="true"></i>
+      </label>
+    </section>
+
+    <section>
+      <h2>Barra</h2>
+      <label class="switch">
+        <span class="txt">Ocultar a barra inteira</span>
+        <input id="ocultarBarra" type="checkbox">
+        <i aria-hidden="true"></i>
+      </label>
+      <button id="resetPos" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Redefinir posição da barra
+      </button>
+      <small class="dica">Arraste pela alça ⠿ para qualquer lugar da janela do MK, até fora da tabela. A barra só aparece na tela de atendimentos.</small>
+    </section>
+  </main>
+
+  <footer id="status" aria-live="polite">As alterações são salvas automaticamente.</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
