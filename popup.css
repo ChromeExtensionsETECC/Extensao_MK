@@ -123,3 +123,17 @@ footer {
   padding: 0 16px 14px; min-height: 28px;
   color: var(--muted); font-size: 11.5px; text-align: center;
 }
+
+/* Forma ao minimizar */
+.formas { display: flex; gap: 8px; margin-top: 2px; }
+.forma {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 10px; cursor: pointer; font: inherit; font-weight: 600;
+  color: var(--fg); background: var(--field); border: 1px solid var(--border); border-radius: 8px;
+}
+.forma:hover { border-color: var(--accent); }
+.forma.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.forma i { width: 16px; height: 16px; background: var(--accent); display: inline-block; }
+.forma .f-bolha { border-radius: 50%; }
+.forma .f-quad { border-radius: 4px; }
+.campo + #resetPos { margin-top: 10px; }

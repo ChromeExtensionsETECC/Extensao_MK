@@ -10,6 +10,7 @@ Extensão Chrome (Manifest V3) que adiciona, na tela de atendimentos do MK (`sac
 - **Supervisão**: Processo Suporte, subprocessos "Supervisão" ou "Suporte Premium" (oculto por padrão)
 - **Meus atendimentos**: filtra a coluna Resgate pelo usuário do operador
 - **Submarcadores** (segunda linha da barra, somam-se ao atalho ativo): Resgate "Sem resgate" e O.S "Inexistente", "Concluído", "Agendada" ou "Sem agendamento" (mais de uma opção de O.S vale como "ou")
+- **Minimizar**: o botão “–” da barra a transforma em bolha ou quadrado (forma escolhida no menu); clique nela para reabrir, arraste para mover. Um ponto vermelho avisa que há filtro ligado
 - **Atualizar**: recarrega só a grade (sem recarregar a página) e reaplica os filtros; roda sozinho a cada 3 minutos depois do primeiro Carregar tudo (dá para desligar no menu)
 - **Carregar tudo**: aciona "Todos os dados / Filtrar no servidor"; os filtros ficam travados até o primeiro clique
 - **Diagnóstico**: copia colunas e combinações Processo/Subprocesso (oculto por padrão)

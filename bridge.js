@@ -12,6 +12,7 @@
     barraReduzida: false,
     resetPos: 0,
     autoRefresh: true,
+    formaMin: "bolha",
   };
 
   function push() {

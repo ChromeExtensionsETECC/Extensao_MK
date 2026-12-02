@@ -63,6 +63,23 @@ window.MK_CSS = `
 .mka-bar.mka-compact button { padding: 7px 9px; gap: 0; }
 .mka-bar.mka-compact .mka-chip .mka-ico { display: inline-flex; }
 .mka-bar.mka-compact button.mka-chip { padding: 5px 8px; }
+/* minimizar: botão na barra e bolha/quadrado quando minimizada */
+.mka-bar .mka-minbtn { padding: 4px 6px; }
+.mka-bar .mka-fab { display: none; }
+.mka-bar.mka-min { padding: 0; gap: 0; border-radius: 50%; width: 44px; height: 44px; align-items: center; justify-content: center; overflow: visible; }
+.mka-bar.mka-min.mka-square { border-radius: 10px; }
+.mka-bar.mka-min .mka-row { display: none !important; }
+.mka-bar.mka-min .mka-fab {
+  display: flex; align-items: center; justify-content: center; position: relative;
+  width: 100%; height: 100%; border-radius: inherit; cursor: grab; touch-action: none;
+  color: var(--mka-accent-fg); background: var(--mka-accent); user-select: none;
+}
+.mka-bar.mka-min .mka-fab:active { cursor: grabbing; }
+.mka-bar.mka-min .mka-fab svg { width: 20px; height: 20px; }
+.mka-bar.mka-min .mka-fab.mka-act::after {
+  content: ""; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px;
+  border-radius: 50%; background: #e5484d; border: 2px solid var(--mka-bg);
+}
 .mka-bar button.mka-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; }
 .mka-bar button.mka-chip.mka-on { background: var(--mka-accent); color: var(--mka-accent-fg); border-color: var(--mka-accent); }
 `;

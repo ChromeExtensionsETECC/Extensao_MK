@@ -31,6 +31,8 @@
     if (!bar) return;
     bar.classList.toggle("mka-off", !!settings.ocultarBarra);
     bar.classList.toggle("mka-compact", !!settings.barraReduzida); // só ícones
+    bar.classList.toggle("mka-square", settings.formaMin === "quadrado");
+    bar.classList.toggle("mka-min", minimizada());
     // subfiltros ocultos: some a linha e desfaz o que estiver marcado
     const sub = bar.querySelector(".mka-rowsub");
     if (sub) sub.classList.toggle("mka-off", !!settings.ocultarSub);
@@ -66,6 +68,7 @@
   let bar = null;
   let rowTop = null; // linha dos botões
   let info = null;
+  let fab = null; // bolha/quadrado da barra minimizada
   let ctx = null; // { grid, pid, sid }
 
   function setInfo(t) { if (info) info.textContent = t; }
@@ -354,6 +357,7 @@
     calendarx: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="10" y1="14" x2="14" y2="18"/><line x1="14" y1="14" x2="10" y2="18"/>',
     refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.13-9.36L23 10"/>',
     filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+    minimize: '<line x1="5" y1="12" x2="19" y2="12"/>',
   };
   // A barra vive no documento do topo do MK (quando acessível), para poder ser
   // arrastada para fora do iframe da grade, ex.: ao lado das moedas.
@@ -451,7 +455,19 @@
     el.style.right = "auto";
     el.style.bottom = "auto";
   }
-  function makeDraggable(el, handle) {
+  // Minimizada: a barra vira uma bolha/quadrado; o estado fica salvo neste navegador
+  const MIN = "mka-min";
+  function minimizada() {
+    try { return localStorage.getItem(MIN) === "1"; } catch (e) { return false; }
+  }
+  function minimizar(on) {
+    try { localStorage.setItem(MIN, on ? "1" : "0"); } catch (e) {}
+    if (!bar) return;
+    bar.classList.toggle("mka-min", on);
+    // ao expandir, garante que a barra continue inteira dentro da janela
+    if (bar.style.left) requestAnimationFrame(() => place(bar, parseFloat(bar.style.left), parseFloat(bar.style.top)));
+  }
+  function makeDraggable(el, handle, onTap) {
     try {
       const s = JSON.parse(localStorage.getItem(POS) || "null");
       if (s) requestAnimationFrame(() => place(el, s.x, s.y));
@@ -461,10 +477,16 @@
       const r = el.getBoundingClientRect();
       const dx = ev.clientX - r.left, dy = ev.clientY - r.top;
       handle.setPointerCapture(ev.pointerId);
-      const move = (e) => place(el, e.clientX - dx, e.clientY - dy);
+      const x0 = ev.clientX, y0 = ev.clientY;
+      let moveu = false;
+      const move = (e) => {
+        if (Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0) > 4) moveu = true;
+        place(el, e.clientX - dx, e.clientY - dy);
+      };
       const up = () => {
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", up);
+        if (!moveu && onTap) { onTap(); return; } // clique sem arrastar
         try {
           const b = el.getBoundingClientRect();
           localStorage.setItem(POS, JSON.stringify({ x: b.left, y: b.top }));
@@ -499,6 +521,20 @@
     bar.appendChild(rowTop);
     rowTop.appendChild(grip);
     makeDraggable(bar, grip);
+    // botão de minimizar (fica logo após a alça)
+    const minB = D.createElement("button");
+    minB.className = "mka-minbtn";
+    minB.title = "Minimizar a barra";
+    minB.appendChild(icone("minimize"));
+    minB.addEventListener("click", safe("Minimizar", () => minimizar(true)), true);
+    rowTop.appendChild(minB);
+    // bolha/quadrado: aparece só minimizada; clique abre, arrastar move
+    fab = D.createElement("span");
+    fab.className = "mka-fab";
+    fab.title = "MK Atalhos: clique para abrir, arraste para mover";
+    fab.appendChild(icone("filter"));
+    bar.appendChild(fab);
+    makeDraggable(bar, fab, () => minimizar(false));
     (window.MK_PRESETS || []).forEach((p) => mkBtn(p.nome, "Filtrar: " + p.nome, () => select(p), p, p.chave, p.icone));
     mkBtn("Meus atendimentos", "Filtra a coluna Resgate pelo seu usuário (Shift+clique troca o nome)", meus, { nome: "Meus atendimentos" }, null, "user");
     mkBtn("Carregar tudo", "Equivale a 'Todos os dados / Filtrar no servidor'", carregarTudo, null, "carregarTudo", "download");
@@ -555,14 +591,15 @@
       if (!ctx || ctx.grid !== c.grid) { ctx = c; hook(c.grid); }
       if (!bar) build();
     } else if (++misses >= 3 && bar) {
-      bar.remove(); bar = null; info = null; ctx = null;
+      bar.remove(); bar = null; info = null; fab = null; ctx = null;
     }
     if (bar) bar.classList.toggle("mka-away", !visivelNoTopo());
+    if (fab) fab.classList.toggle("mka-act", !!(active || subAtivo())); // marca quando há filtro ligado
     autoAtualizar();
   }, 1000);
 
   // Ao fechar/trocar a tela de atendimentos, a barra (que está no topo) some junto
-  const sumir = () => { if (bar) { bar.remove(); bar = null; info = null; } };
+  const sumir = () => { if (bar) { bar.remove(); bar = null; info = null; fab = null; } };
   window.addEventListener("pagehide", sumir);
   window.addEventListener("beforeunload", sumir);
 })();

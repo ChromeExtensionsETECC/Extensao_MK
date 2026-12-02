@@ -10,6 +10,7 @@ const DEFAULTS = {
   barraReduzida: false,
   resetPos: 0,
   autoRefresh: true,
+  formaMin: "bolha",
 };
 const SWITCHES = ["autoRefresh", "barraReduzida", "ocultarSub","ocultarTroca", "ocultarSupervisao", "ocultarDiagnostico", "ocultarCarregarTudo", "ocultarBarra"];
 
@@ -52,7 +53,22 @@ chrome.storage.local.get(DEFAULTS, (s) => {
   $("usuario").value = s.usuario;
   SWITCHES.forEach((k) => { $(k).checked = !!s[k]; });
   mostraCor(normalizaHex(s.cor) || DEFAULTS.cor);
+  mostraForma(s.formaMin);
 });
+
+function mostraForma(f) {
+  document.querySelectorAll(".forma").forEach((b) => {
+    const on = b.dataset.forma === f;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+  });
+}
+document.querySelectorAll(".forma").forEach((b) =>
+  b.addEventListener("click", () => {
+    mostraForma(b.dataset.forma);
+    chrome.storage.local.set({ formaMin: b.dataset.forma }, salvo);
+  })
+);
 
 let deb;
 $("usuario").addEventListener("input", (e) => {

@@ -97,6 +97,14 @@
         <input id="ocultarBarra" type="checkbox">
         <i aria-hidden="true"></i>
       </label>
+      <div class="campo">
+        <span>Forma ao minimizar</span>
+        <div class="formas" role="radiogroup" aria-label="Forma ao minimizar">
+          <button type="button" class="forma" data-forma="bolha" role="radio"><i class="f-bolha" aria-hidden="true"></i>Bolha</button>
+          <button type="button" class="forma" data-forma="quadrado" role="radio"><i class="f-quad" aria-hidden="true"></i>Quadrado</button>
+        </div>
+        <small>Use o botão “–” da barra para minimizar; clique na bolha para abrir de novo.</small>
+      </div>
       <button id="resetPos" type="button">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         Redefinir posição da barra
